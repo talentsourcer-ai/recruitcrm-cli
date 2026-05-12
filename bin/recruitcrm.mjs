@@ -4,6 +4,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { homedir } from "node:os";
+import { spawn } from "node:child_process";
 
 const DEFAULT_BASE_URL = "https://api.recruitcrm.io/v1";
 const DEFAULT_DELAY_MS = 1100;
@@ -953,6 +954,114 @@ async function handleAuth(action, args, flags, context) {
   throw new CliError("Unknown auth command. Use `auth status`, `auth token set`, or `auth token remove`.");
 }
 
+async function handleUpgrade(flags) {
+  const dryRun = hasFlag(flags, ["dry-run", "dryRun"]);
+  const packageName = "@talentsourcer/recruitcrm-cli";
+  const source = "talentsourcer-ai/recruitcrm-cli";
+  const packageCommand = ["npm", ["install", "-g", `${packageName}@latest`]];
+  const skillCommandArgs = ["skills", "add", source, "--skill", "recruitcrm", "-y"];
+
+  if (hasFlag(flags, ["global", "g"])) skillCommandArgs.push("--global");
+  const skillCommand = ["npx", skillCommandArgs];
+
+  const commands = [];
+
+  if (dryRun) {
+    return outputEnvelope({
+      resource: "upgrade",
+      action: "upgrade",
+      dryRun: true,
+      packageCommand: commandToString(packageCommand),
+      skillCommand: commandToString(skillCommand),
+      skillsAction: "not-run",
+    });
+  }
+
+  process.stderr.write(`Upgrading ${packageName}...\n`);
+  commands.push(await runCommand(packageCommand[0], packageCommand[1]));
+
+  let installSkills = false;
+  let skillsAction = "skipped";
+  if (hasFlag(flags, ["no-skills", "noSkills"])) {
+    installSkills = false;
+  } else if (hasFlag(flags, ["skills", "yes", "y"])) {
+    installSkills = true;
+  } else {
+    installSkills = await promptYesNo("Update/reinstall the RecruitCRM agent skill now? This runs `npx skills add talentsourcer-ai/recruitcrm-cli --skill recruitcrm -y`. [y/N] ");
+  }
+
+  if (installSkills) {
+    process.stderr.write("Updating RecruitCRM agent skill...\n");
+    commands.push(await runCommand(skillCommand[0], skillCommand[1]));
+    skillsAction = "updated";
+  }
+
+  return outputEnvelope({
+    resource: "upgrade",
+    action: "upgrade",
+    packageName,
+    packageAction: "updated",
+    skillsAction,
+    commands,
+  });
+}
+
+function commandToString([command, args]) {
+  return [command, ...args].join(" ");
+}
+
+async function promptYesNo(question) {
+  if (!process.stdin.isTTY) return false;
+  process.stderr.write(question);
+  return new Promise((resolvePrompt) => {
+    process.stdin.resume();
+    process.stdin.setEncoding("utf8");
+    process.stdin.once("data", (data) => {
+      process.stdin.pause();
+      resolvePrompt(["y", "yes"].includes(String(data).trim().toLowerCase()));
+    });
+  });
+}
+
+async function runCommand(command, args) {
+  return new Promise((resolveCommand, rejectCommand) => {
+    const child = spawn(command, args, { stdio: ["ignore", "pipe", "pipe"] });
+    let stdout = "";
+    let stderr = "";
+
+    child.stdout.on("data", (chunk) => {
+      const text = chunk.toString();
+      stdout += text;
+      process.stderr.write(text);
+    });
+
+    child.stderr.on("data", (chunk) => {
+      const text = chunk.toString();
+      stderr += text;
+      process.stderr.write(text);
+    });
+
+    child.on("error", (error) => {
+      rejectCommand(new CliError(`Failed to run ${command}: ${error.message}`));
+    });
+
+    child.on("close", (code) => {
+      const result = {
+        command: [command, ...args].join(" "),
+        exitCode: code,
+        stdout: stdout.trim(),
+        stderr: stderr.trim(),
+      };
+
+      if (code === 0) {
+        resolveCommand(result);
+      } else {
+        rejectCommand(new CliError(`Command failed: ${result.command}`, code || 1, result));
+      }
+    });
+  });
+}
+
 function removeUndefined(object) {
   return Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined));
 }
@@ -973,6 +1082,7 @@ Usage:
   recruitcrm request <METHOD> <endpoint> [--data-json '{...}']
   recruitcrm auth status
   recruitcrm auth token set
+  recruitcrm upgrade
 
 Authentication:
   recruitcrm auth token set reads from RECRUIT_CRM_API_KEY or stdin and validates with GET /candidates?limit=1
@@ -1014,11 +1124,22 @@ Auth examples:
   recruitcrm auth status --pretty
   recruitcrm auth token remove
 
+Upgrade examples:
+  recruitcrm upgrade
+  recruitcrm upgrade --yes
+  recruitcrm upgrade --no-skills
+  recruitcrm upgrade --dry-run --pretty
+
 Options:
   --pretty                   Pretty-print JSON
   --api-key <key>            Overrides configured auth
   --base-url <url>           Overrides RecruitCRM API base URL; /v1 is added when omitted
   --no-validate              Skip auth token validation on auth token set
+  --yes                      Upgrade package and reinstall skill without prompting
+  --skills                   Reinstall/update skill after package upgrade without prompting
+  --no-skills                Skip skill reinstall/update during upgrade
+  --global                   Pass --global to skills.sh when reinstalling the skill
+  --dry-run                  Show planned upgrade commands without running them
   --from-file <path>         JSON payload for create/update/request
   --data-json <json>         Inline JSON payload for create/update/request
   --all                      Fetch pages for list/search where supported
@@ -1047,6 +1168,11 @@ async function main() {
 
   if (resource === "auth") {
     print(await handleAuth(action, args, flags, authContext), pretty);
+    return;
+  }
+
+  if (resource === "upgrade") {
+    print(await handleUpgrade(flags), pretty);
     return;
   }
 

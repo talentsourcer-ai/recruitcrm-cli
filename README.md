@@ -73,6 +73,26 @@ The official API base URL is `https://api.recruitcrm.io` and endpoints are under
 
 Operational commands always return JSON. `--help` returns human-readable text. Use `--pretty` for readable JSON output.
 
+## Upgrade
+
+Upgrade the CLI to the latest npm version:
+
+```bash
+recruitcrm upgrade
+```
+
+After updating the npm package, the command asks whether to update/reinstall the RecruitCRM agent skill from `talentsourcer-ai/recruitcrm-cli`. This keeps the CLI and `SKILL.md` instructions in sync.
+
+Useful non-interactive variants for AI agents:
+
+```bash
+recruitcrm upgrade --yes
+recruitcrm upgrade --no-skills
+recruitcrm upgrade --dry-run --pretty
+```
+
+Use `--global` with `upgrade --yes` or `upgrade --skills` to pass `--global` to skills.sh when reinstalling the skill globally.
+
 ## JSON Contract
 
 Every successful command returns a stable envelope:

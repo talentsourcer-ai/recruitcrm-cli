@@ -64,6 +64,24 @@ Verify credentials with a lightweight request:
 recruitcrm request GET /candidates?limit=1
 ```
 
+## Upgrade
+
+Upgrade the CLI:
+
+```bash
+recruitcrm upgrade
+```
+
+After the npm package is updated, the command asks whether to update/reinstall this skill from `talentsourcer-ai/recruitcrm-cli`.
+
+For non-interactive agent runs, use:
+
+```bash
+recruitcrm upgrade --yes
+```
+
+Use `--no-skills` to skip skill reinstall, `--skills` to reinstall without prompting, `--global` to pass `--global` to skills.sh, and `--dry-run --pretty` to inspect the planned commands without running them.
+
 ## JSON Response Contract
 
 Successful commands return:
