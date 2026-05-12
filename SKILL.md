@@ -23,7 +23,7 @@ Use this skill when Claude Code, Codex, OpenCode, OpenClaw, Hermes Agent, or ano
 Install the CLI:
 
 ```bash
-npm install -g @talentsourcer-ai/recruitcrm-cli
+npm install -g @talentsourcer/recruitcrm-cli
 ```
 
 Install this skill with skills.sh:

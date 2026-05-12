@@ -1,5 +1,5 @@
 {
-  "name": "@talentsourcer-ai/recruitcrm-cli",
+  "name": "@talentsourcer/recruitcrm-cli",
   "version": "0.1.0",
   "description": "Connect Claude Code, Codex, OpenCode, OpenClaw, Hermes Agent, and local AI agents to RecruitCRM.",
   "author": "BLANKK VENTURES PTE. LTD. (Talent Sourcer AI)",

@@ -11,13 +11,13 @@ If you are looking for how to connect Claude Code to RecruitCRM, how to use Code
 Install from npm:
 
 ```bash
-npm install -g @talentsourcer-ai/recruitcrm-cli
+npm install -g @talentsourcer/recruitcrm-cli
 ```
 
 Or run without installing:
 
 ```bash
-npx @talentsourcer-ai/recruitcrm-cli candidates search --country Germany
+npx @talentsourcer/recruitcrm-cli candidates search --country Germany
 ```
 
 Install the agent skill with skills.sh:
