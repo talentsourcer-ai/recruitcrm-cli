@@ -1,0 +1,50 @@
+{
+  "name": "@talentsourcer-ai/recruitcrm-cli",
+  "version": "0.1.0",
+  "description": "Connect Claude Code, Codex, OpenCode, OpenClaw, Hermes Agent, and local AI agents to RecruitCRM.",
+  "author": "BLANKK VENTURES PTE. LTD. (Talent Sourcer AI)",
+  "type": "module",
+  "homepage": "https://github.com/talentsourcer-ai/recruitcrm-cli#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/talentsourcer-ai/recruitcrm-cli.git"
+  },
+  "bugs": {
+    "url": "https://github.com/talentsourcer-ai/recruitcrm-cli/issues"
+  },
+  "keywords": [
+    "recruitcrm",
+    "talentsourcer-ai",
+    "claude-code",
+    "codex",
+    "opencode",
+    "openclaw",
+    "hermes-agent",
+    "ai-agent",
+    "recruiting",
+    "crm",
+    "cli",
+    "agent-skills",
+    "skills"
+  ],
+  "bin": {
+    "recruitcrm": "./bin/recruitcrm.mjs"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "SKILL.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "check": "node --check bin/recruitcrm.mjs",
+    "smoke": "node bin/recruitcrm.mjs --help"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  }
+}
